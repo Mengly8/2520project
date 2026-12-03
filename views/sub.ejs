@@ -14,12 +14,23 @@
   <body>
     <main>
       <div class="authOptions">
-        <h1>Sub Posts</h1>
+        <h1>Sub: <%= subname %></h1>
         <a role="button" href="/posts">Home</a>
       </div>
       <div>
-        <p>Implement this page yourself. It is from sub.ejs</p>
+        <% if (posts.length === 0) { %>
+        <p>There are no posts in this sub.</p>
+        <% } %>
+        <% posts.forEach(post => { %>
+        <div class="individualPost">
+          <%- include('partials/vote', { post, user }) %>
+          <a href="/posts/show/<%=post.id%>"><%= post.title %></a>
+          <p><%= post.description %></p>
+          <small>by <%= post.creator.uname %></small>
+        </div>
+        <% }) %>
       </div>
+      <a href="/subs/list">All subgroups</a>
     </main>
   </body>
 </html>

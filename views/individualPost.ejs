@@ -17,9 +17,43 @@
         <h1>View Post</h1>
         <a role="button" href="/posts">Home</a>
       </div>
-      <div>
-        <p>Implement this page yourself. It is from individualPost.ejs</p>
+
+      <h2><%= post.title %></h2>
+      <%- include('partials/vote', { post, user }) %>
+      <% if (post.link) { %>
+      <p><a href="<%= post.link %>"><%= post.link %></a></p>
+      <% } %>
+      <p><%= post.description %></p>
+      <p>
+        <small>
+          by <%= post.creator.uname %>
+          in <a href="/subs/show/<%= post.subgroup %>"><%= post.subgroup %></a>
+          on <%= new Date(post.timestamp).toLocaleString() %>
+        </small>
+      </p>
+
+      <% if (user && user.id === post.creator.id) { %>
+      <a href="/posts/edit/<%= post.id %>">Edit</a> |
+      <a href="/posts/deleteconfirm/<%= post.id %>">Delete</a>
+      <% } %>
+
+      <h3>Comments</h3>
+      <% if (post.comments.length === 0) { %>
+      <p>No comments yet.</p>
+      <% } %>
+      <% post.comments.forEach(comment => { %>
+      <div class="individualPost">
+        <p><%= comment.description %></p>
+        <small>by <%= comment.creator.uname %> on <%= new Date(comment.timestamp).toLocaleString() %></small>
       </div>
+      <% }) %>
+
+      <% if (user) { %>
+      <form action="/posts/comment-create/<%= post.id %>" method="post">
+        <textarea name="description" placeholder="Write a comment"></textarea>
+        <button type="submit">Add Comment</button>
+      </form>
+      <% } %>
     </main>
   </body>
 </html>

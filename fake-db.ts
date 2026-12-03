@@ -166,7 +166,20 @@ function addComment(post_id, creator, description) {
   return comment;
 }
 
+function setVote(post_id, user_id, value) {
+  const index = votes.findIndex(
+    (vote) => vote.post_id === post_id && vote.user_id === user_id
+  );
+  if (index !== -1) {
+    votes.splice(index, 1);
+  }
+  if (value !== 0) {
+    votes.push({ user_id, post_id, value });
+  }
+}
+
 export {
+  setVote,
   debug,
   getUser,
   getUserByUsername,

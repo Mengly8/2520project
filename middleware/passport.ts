@@ -1,9 +1,20 @@
 import passport from "passport";
-import { Strategy as LocalStrategy } from "passport-local";
+import { Strategy as LocalStrategy, IVerifyOptions } from "passport-local";
+
 import {
   getUserByEmailIdAndPassword,
   getUserById,
 } from "../controller/userController";
+
+declare global {
+  namespace Express {
+    interface User {
+      id: number;
+      uname: string;
+      password: string;
+    }
+  }
+}
 
 // ⭐ TODO: Passport Types
 const localLogin = new LocalStrategy(
@@ -11,10 +22,12 @@ const localLogin = new LocalStrategy(
     usernameField: "uname",
     passwordField: "password",
   },
-  async (uname: any, password: any, done: any) => {
-    // Check if user exists in databse
+  async (
+    uname: string,
+    password: string,
+    done: (error: any, user?: Express.User | false, options?: IVerifyOptions) => void
+  ) => {
     const user = await getUserByEmailIdAndPassword(uname, password);
-    // console.log('passport 13: '+ user.uname);
     return user
       ? done(null, user)
       : done(null, false, {
@@ -24,14 +37,21 @@ const localLogin = new LocalStrategy(
 );
 
 // ⭐ TODO: Passport Types
-passport.serializeUser(function (user: any, done: any) {
+passport.serializeUser(function (
+  user: Express.User,
+  done: (err: any, id?: number) => void
+) {
   console.log("serialize: " + user.id);
   done(null, user.id);
 });
 
+
 // ⭐ TODO: Passport Types
-passport.deserializeUser(function (id: any, done: any) {
-  const user = getUserById(id);
+passport.deserializeUser(async function (
+  id: number,
+  done: (err: any, user?: Express.User | false | null) => void
+) {
+  const user = await getUserById(String(id));
   if (user) {
     done(null, user);
   } else {

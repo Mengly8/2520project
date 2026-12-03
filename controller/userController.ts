@@ -4,7 +4,12 @@ export const getUserByEmailIdAndPassword = async (
   uname: string,
   password: string
 ) => {
-  let user = db.getUserByUsername(uname);
+  let user;
+  try {
+    user = db.getUserByUsername(uname);
+  } catch {
+    return null;
+  }
   if (user) {
     if (user.password === password) {
       return user;
